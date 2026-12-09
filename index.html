@@ -107,7 +107,6 @@
     li.item.checked { background: var(--done-bg); border-color: var(--done); }
     li.item.checked .name { color: var(--muted); text-decoration: line-through; }
     li.item.checked .badge { visibility: visible; }
-    li.item.checked label, li.item.checked input { cursor: default; }
     li.item:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
     .del {
       flex-shrink: 0;
@@ -277,17 +276,8 @@
         var box = document.createElement('input');
         box.type = 'checkbox';
         box.checked = item.done;
-        if (item.done) {
-          // 완료된 항목은 체크 해제 불가
-          box.setAttribute('aria-disabled', 'true');
-          box.title = '완료된 항목은 해제할 수 없습니다';
-        }
-        box.addEventListener('click', function (e) {
-          if (item.done) e.preventDefault();
-        });
         box.addEventListener('change', function () {
-          if (!box.checked) return;
-          item.done = true;
+          item.done = box.checked;
           save();
           render();
         });
@@ -328,8 +318,7 @@
     function updateSummary() {
       var total = items.length;
       var done = items.filter(function (it) { return it.done; }).length;
-      // 내림 처리: 전부 완료되기 전에는 100%로 표시되지 않음
-      var pct = total ? Math.floor(done * 100 / total) : 0;
+      var pct = total ? Math.round(done / total * 100) : 0;
       var all = total > 0 && done === total;
 
       countEl.textContent = done + ' / ' + total + ' 완료';
@@ -354,7 +343,6 @@
     });
 
     document.getElementById('reset').addEventListener('click', function () {
-      if (!confirm('모든 체크를 해제하고 점검을 처음부터 다시 시작할까요?')) return;
       items.forEach(function (it) { it.done = false; });
       save();
       render();
