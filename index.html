@@ -51,7 +51,7 @@
       letter-spacing: 0.02em;
     }
     h1 { margin: 4px 0 6px; font-size: 22px; color: var(--accent); }
-    .date { margin: 0; color: var(--muted); font-size: 14px; }
+    .date { margin: 0; color: var(--text); font-size: 15px; font-weight: 700; }
 
     .add {
       display: flex;
@@ -147,7 +147,7 @@
     .percent { font-size: 20px; font-weight: 700; color: var(--accent); }
     .percent.all { color: var(--done); }
     .status { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
-    .status.all { color: var(--done); font-weight: 700; }
+    .status.all { color: var(--done); font-weight: 700; font-size: 16px; }
     .bar {
       height: 10px;
       background: var(--border);
@@ -231,8 +231,9 @@
     var input = document.getElementById('newItem');
 
     var d = new Date();
+    var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
     document.getElementById('today').textContent =
-      d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+      '오늘 날짜: ' + d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WEEKDAYS[d.getDay()] + ')';
 
     function defaults() {
       return DEFAULT_ITEMS.map(function (text) { return { text: text, done: false }; });
@@ -327,7 +328,7 @@
       bar.firstElementChild.style.width = pct + '%';
       bar.setAttribute('aria-valuenow', pct);
       bar.classList.toggle('all', all);
-      statusEl.textContent = total === 0 ? '점검 항목 없음' : (all ? '모든 점검 완료' : '점검 진행 중');
+      statusEl.textContent = total === 0 ? '점검 항목 없음' : (all ? '오늘 점검 완료' : '점검 진행 중');
       statusEl.classList.toggle('all', all);
     }
 
