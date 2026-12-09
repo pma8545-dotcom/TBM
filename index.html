@@ -14,6 +14,7 @@
       --accent: #f37321;
       --done: #16a34a;
       --done-bg: #ecfdf3;
+      --danger: #dc2626;
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -22,8 +23,10 @@
         --text: #eceff3;
         --muted: #9aa3af;
         --border: #2c3138;
+        --accent: #ff8a3d;
         --done: #4ade80;
         --done-bg: #16281d;
+        --danger: #f87171;
       }
     }
     * { box-sizing: border-box; }
@@ -44,25 +47,49 @@
       display: inline-block;
       font-size: 13px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--muted);
       letter-spacing: 0.02em;
     }
-    h1 { margin: 4px 0 6px; font-size: 22px; }
+    h1 { margin: 4px 0 6px; font-size: 22px; color: var(--accent); }
     .date { margin: 0; color: var(--muted); font-size: 14px; }
 
+    .add {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .add input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .add input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-    label.item {
+    li.item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 14px 16px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
-    label.item input {
+    li.item label {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 4px 14px 16px;
+      cursor: pointer;
+    }
+    li.item input {
       width: 22px;
       height: 22px;
       flex-shrink: 0;
@@ -70,17 +97,37 @@
       cursor: pointer;
     }
     .no { color: var(--muted); font-size: 14px; min-width: 18px; }
-    .name { flex: 1; font-size: 16px; }
+    .name { flex: 1; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
     .badge {
       font-size: 12px;
       font-weight: 700;
       color: var(--done);
       visibility: hidden;
     }
-    label.item.checked { background: var(--done-bg); border-color: var(--done); }
-    label.item.checked .name { color: var(--muted); text-decoration: line-through; }
-    label.item.checked .badge { visibility: visible; }
-    label.item:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    li.item.checked { background: var(--done-bg); border-color: var(--done); }
+    li.item.checked .name { color: var(--muted); text-decoration: line-through; }
+    li.item.checked .badge { visibility: visible; }
+    li.item:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .del {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      margin: 0 4px 0 0;
+      padding: 0;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--muted);
+      border: none;
+    }
+    .del:hover { color: var(--danger); }
+    .empty {
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+    }
 
     .summary {
       margin-top: 20px;
@@ -93,15 +140,18 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
+      gap: 8px;
       margin-bottom: 10px;
     }
     .count { font-size: 20px; font-weight: 700; }
-    .status { font-size: 14px; color: var(--muted); }
+    .percent { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .percent.all { color: var(--done); }
+    .status { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
     .status.all { color: var(--done); font-weight: 700; }
     .bar {
-      height: 8px;
+      height: 10px;
       background: var(--border);
-      border-radius: 4px;
+      border-radius: 5px;
       overflow: hidden;
     }
     .bar span {
@@ -113,7 +163,6 @@
     }
     .bar.all span { background: var(--done); }
     button {
-      margin-top: 14px;
       padding: 8px 14px;
       font: inherit;
       font-size: 14px;
@@ -124,6 +173,15 @@
       cursor: pointer;
     }
     button:hover { border-color: var(--muted); }
+    .add button {
+      flex-shrink: 0;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .add button:hover { filter: brightness(1.05); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -134,55 +192,170 @@
       <p class="date" id="today"></p>
     </header>
 
-    <ul id="list">
-      <li><label class="item"><input type="checkbox"><span class="no">1</span><span class="name">보호구 착용 확인</span><span class="badge">완료</span></label></li>
-      <li><label class="item"><input type="checkbox"><span class="no">2</span><span class="name">작업구간 위험요인 공유</span><span class="badge">완료</span></label></li>
-      <li><label class="item"><input type="checkbox"><span class="no">3</span><span class="name">고소작업 안전대 체결 확인</span><span class="badge">완료</span></label></li>
-      <li><label class="item"><input type="checkbox"><span class="no">4</span><span class="name">장비 신호수 배치 확인</span><span class="badge">완료</span></label></li>
-      <li><label class="item"><input type="checkbox"><span class="no">5</span><span class="name">비상연락망 확인</span><span class="badge">완료</span></label></li>
-    </ul>
+    <form class="add" id="addForm">
+      <input id="newItem" type="text" placeholder="점검 항목 입력" maxlength="60" aria-label="새 점검 항목">
+      <button type="submit">추가</button>
+    </form>
+
+    <ul id="list"></ul>
 
     <section class="summary" aria-live="polite">
       <div class="count-row">
-        <span class="count" id="count">0 / 5 완료</span>
-        <span class="status" id="status">점검 진행 중</span>
+        <span class="count" id="count">0 / 0 완료</span>
+        <span class="percent" id="percent">0%</span>
       </div>
-      <div class="bar" id="bar"><span></span></div>
-      <button type="button" id="reset">초기화</button>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      <p class="status" id="status">점검 진행 중</p>
+      <div class="actions">
+        <button type="button" id="reset">체크 초기화</button>
+        <button type="button" id="restore">기본 항목으로 되돌리기</button>
+      </div>
     </section>
   </main>
 
   <script>
-    const boxes = document.querySelectorAll('#list input[type="checkbox"]');
-    const countEl = document.getElementById('count');
-    const statusEl = document.getElementById('status');
-    const bar = document.getElementById('bar');
+    var STORAGE_KEY = 'tbm-checklist-a';
+    var DEFAULT_ITEMS = [
+      '보호구 착용 확인',
+      '작업구간 위험요인 공유',
+      '고소작업 안전대 체결 확인',
+      '장비 신호수 배치 확인',
+      '비상연락망 확인'
+    ];
 
-    const d = new Date();
+    var listEl = document.getElementById('list');
+    var countEl = document.getElementById('count');
+    var percentEl = document.getElementById('percent');
+    var statusEl = document.getElementById('status');
+    var bar = document.getElementById('bar');
+    var input = document.getElementById('newItem');
+
+    var d = new Date();
     document.getElementById('today').textContent =
       d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
 
-    function update() {
-      let done = 0;
-      boxes.forEach(function (box) {
-        box.closest('label').classList.toggle('checked', box.checked);
-        if (box.checked) done++;
-      });
-      const total = boxes.length;
-      const all = done === total;
-      countEl.textContent = done + ' / ' + total + ' 완료';
-      statusEl.textContent = all ? '모든 점검 완료' : '점검 진행 중';
-      statusEl.classList.toggle('all', all);
-      bar.classList.toggle('all', all);
-      bar.firstElementChild.style.width = (done / total * 100) + '%';
+    function defaults() {
+      return DEFAULT_ITEMS.map(function (text) { return { text: text, done: false }; });
     }
 
-    boxes.forEach(function (box) { box.addEventListener('change', update); });
-    document.getElementById('reset').addEventListener('click', function () {
-      boxes.forEach(function (box) { box.checked = false; });
-      update();
+    function load() {
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(saved)) {
+          return saved.filter(function (it) {
+            return it && typeof it.text === 'string';
+          }).map(function (it) {
+            return { text: it.text, done: !!it.done };
+          });
+        }
+      } catch (e) {}
+      return defaults();
+    }
+
+    function save() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (e) {}
+    }
+
+    var items = load();
+
+    function render() {
+      listEl.innerHTML = '';
+
+      if (items.length === 0) {
+        var empty = document.createElement('li');
+        empty.className = 'empty';
+        empty.textContent = '점검 항목이 없습니다. 위에서 추가해 주세요.';
+        listEl.appendChild(empty);
+      }
+
+      items.forEach(function (item, i) {
+        var li = document.createElement('li');
+        li.className = 'item' + (item.done ? ' checked' : '');
+
+        var label = document.createElement('label');
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = item.done;
+        box.addEventListener('change', function () {
+          item.done = box.checked;
+          save();
+          render();
+        });
+
+        var no = document.createElement('span');
+        no.className = 'no';
+        no.textContent = i + 1;
+
+        var name = document.createElement('span');
+        name.className = 'name';
+        name.textContent = item.text;
+
+        var badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = '완료';
+
+        label.append(box, no, name, badge);
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'del';
+        del.textContent = '×';
+        del.setAttribute('aria-label', item.text + ' 삭제');
+        del.title = '삭제';
+        del.addEventListener('click', function () {
+          items.splice(i, 1);
+          save();
+          render();
+        });
+
+        li.append(label, del);
+        listEl.appendChild(li);
+      });
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      var total = items.length;
+      var done = items.filter(function (it) { return it.done; }).length;
+      var pct = total ? Math.round(done / total * 100) : 0;
+      var all = total > 0 && done === total;
+
+      countEl.textContent = done + ' / ' + total + ' 완료';
+      percentEl.textContent = pct + '%';
+      percentEl.classList.toggle('all', all);
+      bar.firstElementChild.style.width = pct + '%';
+      bar.setAttribute('aria-valuenow', pct);
+      bar.classList.toggle('all', all);
+      statusEl.textContent = total === 0 ? '점검 항목 없음' : (all ? '모든 점검 완료' : '점검 진행 중');
+      statusEl.classList.toggle('all', all);
+    }
+
+    document.getElementById('addForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      items.push({ text: text, done: false });
+      input.value = '';
+      save();
+      render();
+      input.focus();
     });
-    update();
+
+    document.getElementById('reset').addEventListener('click', function () {
+      items.forEach(function (it) { it.done = false; });
+      save();
+      render();
+    });
+
+    document.getElementById('restore').addEventListener('click', function () {
+      if (!confirm('추가·삭제한 항목이 모두 사라지고 기본 5개 항목으로 돌아갑니다. 진행할까요?')) return;
+      items = defaults();
+      save();
+      render();
+    });
+
+    render();
   </script>
 </body>
 </html>
